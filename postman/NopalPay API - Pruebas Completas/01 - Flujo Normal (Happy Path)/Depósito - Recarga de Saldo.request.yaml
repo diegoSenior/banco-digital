@@ -1,0 +1,31 @@
+$kind: http-request
+name: Depósito / Recarga de Saldo
+url: "{{base_url}}/api/depositos"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "monto": 250.00,
+      "concepto": "Recarga de prueba Postman"
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{token_diego}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Depósito exitoso devuelve HTTP 200 o 201', function () {
+          pm.expect([200, 201]).to.include(pm.response.code);
+      });
+      pm.test('Devuelve folio y nuevo_saldo', function () {
+          const data = pm.response.json();
+          pm.expect(data.folio).to.match(/^NP-/);
+          pm.expect(data.tipo_operacion).to.eql('DEPOSITO');
+          pm.expect(data).to.have.property('nuevo_saldo');
+      });
+    language: text/javascript
+order: 5000

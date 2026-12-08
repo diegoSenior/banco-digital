@@ -1,0 +1,27 @@
+$kind: http-request
+url: "{{base_url}}/api/auth/login"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "email": "diego@nopalpay.mx",
+      "password": "Demo1234!"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Login exitoso devuelve HTTP 200', function () {
+          pm.response.to.have.status(200);
+      });
+      pm.test('Devuelve access_token y guarda token_diego', function () {
+          const data = pm.response.json();
+          pm.expect(data.access_token).to.be.a('string').and.not.empty;
+          pm.expect(data.token_type).to.eql('bearer');
+          pm.expect(data.usuario.email).to.eql('diego@nopalpay.mx');
+          pm.collectionVariables.set('token_diego', data.access_token);
+      });
+    language: text/javascript
+order: 2000

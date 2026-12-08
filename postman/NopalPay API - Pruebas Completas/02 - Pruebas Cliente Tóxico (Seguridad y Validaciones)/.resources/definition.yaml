@@ -1,0 +1,3 @@
+$kind: collection
+description: Validación de reglas de negocio, autenticación y rechazo de entradas maliciosas o inválidas.
+order: 2000

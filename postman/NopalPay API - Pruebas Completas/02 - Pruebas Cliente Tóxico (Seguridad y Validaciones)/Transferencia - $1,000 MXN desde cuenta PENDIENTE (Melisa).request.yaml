@@ -1,0 +1,30 @@
+$kind: http-request
+name: Transferencia > $1,000 MXN desde cuenta PENDIENTE (Melisa)
+url: "{{base_url}}/api/transferencias"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "cuenta_destino": "1000000001",
+      "monto": 1500.00,
+      "concepto": "Intento excediendo límite KYC"
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{token_melisa}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Cuenta PENDIENTE no puede transferir más de $1,000 MXN (403/400)', function () {
+          pm.expect([400, 403]).to.include(pm.response.code);
+      });
+      pm.test('Explica la restricción de verificación KYC', function () {
+          const data = pm.response.json();
+          pm.expect(data.detail).to.include('Cuenta no verificada');
+      });
+    language: text/javascript
+order: 3000

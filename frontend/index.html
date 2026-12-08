@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NopalPay</title>
+  <!-- Favicon SVG minimalista del nopal en Verde Nopal (#15803D) -->
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40' fill='none'%3E%3Crect width='40' height='40' rx='10' fill='%2315803D'/%3E%3Crect x='16' y='10' width='8' height='21' rx='4' fill='%23FFFFFF'/%3E%3Cpath d='M10 17C10 15.3431 11.3431 14 13 14C14.6569 14 16 15.3431 16 17V22C16 23.6569 14.6569 25 13 25C11.3431 25 10 23.6569 10 22V17Z' fill='%23FFFFFF'/%3E%3Cpath d='M24 15C24 13.3431 25.3431 12 27 12C28.6569 12 30 13.3431 30 15V20C30 21.6569 28.6569 23 27 23C25.3431 23 24 21.6569 24 20V15Z' fill='%23FFFFFF'/%3E%3Ccircle cx='20' cy='8.5' r='1.8' fill='%23BBF7D0'/%3E%3C/svg%3E"
+  />
+  <!-- Tailwind CSS vía CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Estilos personalizados de identidad minimalista mexicana -->
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body class="min-h-screen bg-[#F8FAFC] text-[#0F172A]">
+
+  <!-- ==================== PANTALLA DE ACCESO (LOGIN Y REGISTRO) ==================== -->
+  <main id="vista-acceso" class="min-h-screen flex flex-col items-center justify-center px-4 py-10 vista-fade">
+    <div class="w-full max-w-md bg-white border border-[#E2E8F0] rounded-2xl shadow-sm p-7 sm:p-8">
+
+      <!-- Logotipo geométrico NopalPay y eslogan -->
+      <div class="flex flex-col items-center text-center mb-6">
+        <div class="flex items-center gap-2.5 mb-2">
+          <svg class="w-9 h-9" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect width="40" height="40" rx="10" fill="#15803D" />
+            <rect x="16" y="10" width="8" height="21" rx="4" fill="#FFFFFF" />
+            <path d="M10 17C10 15.3431 11.3431 14 13 14C14.6569 14 16 15.3431 16 17V22C16 23.6569 14.6569 25 13 25C11.3431 25 10 23.6569 10 22V17Z" fill="#FFFFFF" fill-opacity="0.92" />
+            <path d="M24 15C24 13.3431 25.3431 12 27 12C28.6569 12 30 13.3431 30 15V20C30 21.6569 28.6569 23 27 23C25.3431 23 24 21.6569 24 20V15Z" fill="#FFFFFF" fill-opacity="0.92" />
+            <circle cx="20" cy="8.5" r="1.8" fill="#BBF7D0" />
+          </svg>
+          <span class="text-2xl font-bold tracking-tight text-[#0F172A]">NopalPay</span>
+        </div>
+        <p class="text-xs sm:text-sm text-slate-500">Tan segura que si intentan tocar tu lana, se espinan.</p>
+      </div>
+
+      <!-- Pestañas de alternancia -->
+      <div class="grid grid-cols-2 border-b border-[#E2E8F0] mb-6" role="tablist">
+        <button
+          id="tab-login"
+          type="button"
+          role="tab"
+          aria-selected="true"
+          class="tab-acceso activa py-2.5 text-sm font-semibold text-center cursor-pointer"
+        >
+          Iniciar Sesión
+        </button>
+        <button
+          id="tab-registro"
+          type="button"
+          role="tab"
+          aria-selected="false"
+          class="tab-acceso py-2.5 text-sm font-semibold text-center cursor-pointer"
+        >
+          Abrir Cuenta
+        </button>
+      </div>
+
+      <!-- Alerta global de la pantalla de acceso -->
+      <div id="alerta-acceso" class="hidden rounded-xl px-4 py-3 text-sm mb-5" role="alert"></div>
+
+      <!-- Formulario: Iniciar Sesión -->
+      <form id="form-login" class="space-y-4" novalidate>
+        <div>
+          <label for="login-email" class="block text-sm font-medium text-[#0F172A] mb-1.5">Correo electrónico</label>
+          <input
+            id="login-email"
+            type="email"
+            required
+            autocomplete="email"
+            placeholder="tu@correo.mx"
+            class="campo-nopal w-full rounded-xl px-3.5 py-2.5 text-sm"
+          />
+        </div>
+        <div>
+          <label for="login-password" class="block text-sm font-medium text-[#0F172A] mb-1.5">Contraseña</label>
+          <div class="relative">
+            <input
+              id="login-password"
+              type="password"
+              required
+              autocomplete="current-password"
+              placeholder="••••••••"
+              class="campo-nopal w-full rounded-xl pl-3.5 pr-11 py-2.5 text-sm"
+            />
+            <button
+              type="button"
+              data-toggle-password="login-password"
+              aria-label="Mostrar u ocultar contraseña"
+              class="btn-ojo-password absolute inset-y-0 right-0 px-3 flex items-center text-slate-400 hover:text-[#15803D] transition cursor-pointer"
+            >
+              <!-- Ícono de ojo abierto por defecto -->
+              <svg class="w-4 h-4 icono-ojo" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                <circle cx="12" cy="12" r="3" />
+              </svg>
+            </button>
+          </div>
+        </div>
+        <button
+          id="btn-login"
+          type="submit"
+          class="btn-nopal w-full rounded-xl py-2.5 px-4 text-sm font-semibold cursor-pointer"
+        >
+          Iniciar Sesión
+        </button>
+      </form>
+
+      <!-- Formulario: Abrir Cuenta -->
+      <form id="form-registro" class="hidden space-y-4" novalidate>
+        <div>
+          <label for="reg-nombre" class="block text-sm font-medium text-[#0F172A] mb-1.5">Nombre completo</label>
+          <input
+            id="reg-nombre"
+            type="text"
+            required
+            minlength="2"
+            maxlength="150"
+            autocomplete="name"
+            placeholder="Ej. Sofía Hernández"
+            class="campo-nopal w-full rounded-xl px-3.5 py-2.5 text-sm"
+          />
+        </div>
+        <div>
+          <label for="reg-email" class="block text-sm font-medium text-[#0F172A] mb-1.5">Correo electrónico</label>
+          <input
+            id="reg-email"
+            type="email"
+            required
+            autocomplete="email"
+            placeholder="tu@correo.mx"
+            class="campo-nopal w-full rounded-xl px-3.5 py-2.5 text-sm"
+          />
+        </div>
+        <div>
+          <label for="reg-password" class="block text-sm font-medium text-[#0F172A] mb-1.5">Contraseña (mín. 8 caracteres)</label>
+          <div class="relative">
+            <input
+              id="reg-password"
+              type="password"
+              required
+              minlength="8"
+              maxlength="72"
+              autocomplete="new-password"
+              placeholder="Mínimo 8 caracteres"
+              class="campo-nopal w-full rounded-xl pl-3.5 pr-11 py-2.5 text-sm"
+            />
+            <button
+              type="button"
+              data-toggle-password="reg-password"
+              aria-label="Mostrar u ocultar contraseña"
+              class="btn-ojo-password absolute inset-y-0 right-0 px-3 flex items-center text-slate-400 hover:text-[#15803D] transition cursor-pointer"
+            >
+              <svg class="w-4 h-4 icono-ojo" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                <circle cx="12" cy="12" r="3" />
+              </svg>
+            </button>
+          </div>
+        </div>
+        <button
+          id="btn-registro"
+          type="submit"
+          class="btn-nopal w-full rounded-xl py-2.5 px-4 text-sm font-semibold cursor-pointer"
+        >
+          Abrir Cuenta ($1,000 MXN de bienvenida)
+        </button>
+      </form>
+
+      <!-- 3 botones discretos de inicio rápido -->
+      <div class="mt-6 pt-5 border-t border-[#E2E8F0]">
+        <p class="text-xs font-medium text-slate-400 uppercase tracking-wider text-center mb-3">
+          Inicio rápido (Demostración)
+        </p>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <button
+            id="btn-demo-diego"
+            type="button"
+            class="text-xs font-medium text-slate-600 bg-slate-50 hover:bg-slate-100 border border-[#E2E8F0] rounded-lg py-2 px-2.5 transition cursor-pointer"
+          >
+            Diego Rangel
+          </button>
+          <button
+            id="btn-demo-melisa"
+            type="button"
+            class="text-xs font-medium text-slate-600 bg-slate-50 hover:bg-slate-100 border border-[#E2E8F0] rounded-lg py-2 px-2.5 transition cursor-pointer"
+          >
+            Melisa Zetina
+          </button>
+          <button
+            id="btn-demo-alma"
+            type="button"
+            class="text-xs font-medium text-slate-600 bg-slate-50 hover:bg-slate-100 border border-[#E2E8F0] rounded-lg py-2 px-2.5 transition cursor-pointer"
+          >
+            Alma Suárez
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- ==================== PANEL BANCARIO ÚNICO ==================== -->
+  <div id="vista-panel" class="hidden min-h-screen flex flex-col vista-fade">
+
+    <!-- Fondo oscuro translúcido del menú lateral -->
+    <div
+      id="drawer-backdrop"
+      class="hidden fixed inset-0 bg-slate-900/40 backdrop-blur-[1px] z-40"
+      aria-hidden="true"
+    ></div>
+
+    <!-- Menú lateral desplegable (Drawer) -->
+    <aside
+      id="drawer-menu"
+      class="drawer-panel drawer-cerrado fixed top-0 left-0 h-full w-72 bg-white border-r border-[#E2E8F0] z-50 flex flex-col justify-between shadow-xl"
+      aria-label="Menú principal de navegación"
+    >
+      <div>
+        <div class="h-16 px-5 border-b border-[#E2E8F0] flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <svg class="w-7 h-7" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <rect width="40" height="40" rx="10" fill="#15803D" />
+              <rect x="16" y="10" width="8" height="21" rx="4" fill="#FFFFFF" />
+              <path d="M10 17C10 15.3431 11.3431 14 13 14C14.6569 14 16 15.3431 16 17V22C16 23.6569 14.6569 25 13 25C11.3431 25 10 23.6569 10 22V17Z" fill="#FFFFFF" fill-opacity="0.92" />
+              <path d="M24 15C24 13.3431 25.3431 12 27 12C28.6569 12 30 13.3431 30 15V20C30 21.6569 28.6569 23 27 23C25.3431 23 24 21.6569 24 20V15Z" fill="#FFFFFF" fill-opacity="0.92" />
+              <circle cx="20" cy="8.5" r="1.8" fill="#BBF7D0" />
+            </svg>
+            <span class="text-base font-bold text-[#0F172A]">NopalPay</span>
+          </div>
+          <button
+            id="btn-cerrar-drawer"
+            type="button"
+            aria-label="Cerrar menú"
+            class="p-1.5 rounded-lg text-slate-500 hover:text-[#0F172A] hover:bg-slate-100 transition cursor-pointer"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <nav class="p-3 space-y-1 text-sm">
+          <button
+            type="button"
+            data-nav="resumen"
+            class="nav-drawer w-full text-left px-3.5 py-2.5 rounded-xl font-medium text-[#0F172A] hover:bg-[#F8FAFC] hover:text-[#15803D] transition cursor-pointer"
+          >
+            Inicio / Resumen
+          </button>
+          <button
+            type="button"
+            data-nav="transferir"
+            class="nav-drawer w-full text-left px-3.5 py-2.5 rounded-xl font-medium text-[#0F172A] hover:bg-[#F8FAFC] hover:text-[#15803D] transition cursor-pointer"
+          >
+            Transferir Dinero
+          </button>
+          <button
+            type="button"
+            data-nav="servicios"
+            class="nav-drawer w-full text-left px-3.5 py-2.5 rounded-xl font-medium text-[#0F172A] hover:bg-[#F8FAFC] hover:text-[#15803D] transition cursor-pointer"
+          >
+            Pagar Servicios
+          </button>
+          <button
+            type="button"
+            data-nav="depositos"
+            class="nav-drawer w-full text-left px-3.5 py-2.5 rounded-xl font-medium text-[#0F172A] hover:bg-[#F8FAFC] hover:text-[#15803D] transition cursor-pointer"
+          >
+            Abonar / Recargar Saldo
+          </button>
+          <button
+            type="button"
+            data-nav="expediente"
+            class="nav-drawer w-full text-left px-3.5 py-2.5 rounded-xl font-medium text-[#0F172A] hover:bg-[#F8FAFC] hover:text-[#15803D] transition cursor-pointer"
+          >
+            Mi Expediente (Ver documento)
+          </button>
+          <button
+            type="button"
+            data-nav="estado-cuenta"
+            class="nav-drawer w-full text-left px-3.5 py-2.5 rounded-xl font-medium text-[#0F172A] hover:bg-[#F8FAFC] hover:text-[#15803D] transition cursor-pointer"
+          >
+            Descargar Estado de Cuenta PDF
+          </button>
+          <button
+            type="button"
+            data-nav="exportar-excel"
+            class="nav-drawer w-full text-left px-3.5 py-2.5 rounded-xl font-medium text-[#0F172A] hover:bg-[#F8FAFC] hover:text-[#15803D] transition cursor-pointer"
+          >
+            Exportar Movimientos (Excel)
+          </button>
+          <button
+            type="button"
+            data-nav="constancia-word"
+            class="nav-drawer w-full text-left px-3.5 py-2.5 rounded-xl font-medium text-[#0F172A] hover:bg-[#F8FAFC] hover:text-[#15803D] transition cursor-pointer"
+          >
+            Constancia Bancaria (Word)
+          </button>
+          <button
+            type="button"
+            data-nav="ayuda"
+            class="nav-drawer w-full text-left px-3.5 py-2.5 rounded-xl font-medium text-[#0F172A] hover:bg-[#F8FAFC] hover:text-[#15803D] transition cursor-pointer"
+          >
+            Centro de Ayuda y Seguridad
+          </button>
+        </nav>
+      </div>
+
+      <div class="p-3 border-t border-[#E2E8F0]">
+        <button
+          type="button"
+          data-nav="logout"
+          class="nav-drawer w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-semibold text-[#DC2626] hover:bg-red-50 transition cursor-pointer"
+        >
+          Cerrar Sesión
+        </button>
+      </div>
+    </aside>
+
+    <!-- Barra superior -->
+    <header class="bg-white border-b border-[#E2E8F0] sticky top-0 z-30">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <button
+            id="btn-abrir-drawer"
+            type="button"
+            aria-label="Abrir menú de navegación"
+            class="p-2 rounded-xl border border-[#E2E8F0] text-[#0F172A] hover:bg-[#F8FAFC] hover:border-slate-300 transition cursor-pointer"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
+
+          <div class="flex items-center gap-2.5">
+            <svg class="w-8 h-8" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <rect width="40" height="40" rx="10" fill="#15803D" />
+              <rect x="16" y="10" width="8" height="21" rx="4" fill="#FFFFFF" />
+              <path d="M10 17C10 15.3431 11.3431 14 13 14C14.6569 14 16 15.3431 16 17V22C16 23.6569 14.6569 25 13 25C11.3431 25 10 23.6569 10 22V17Z" fill="#FFFFFF" fill-opacity="0.92" />
+              <path d="M24 15C24 13.3431 25.3431 12 27 12C28.6569 12 30 13.3431 30 15V20C30 21.6569 28.6569 23 27 23C25.3431 23 24 21.6569 24 20V15Z" fill="#FFFFFF" fill-opacity="0.92" />
+              <circle cx="20" cy="8.5" r="1.8" fill="#BBF7D0" />
+            </svg>
+            <span class="text-lg font-bold tracking-tight text-[#0F172A]">NopalPay</span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-4">
+          <span class="text-sm text-slate-600 hidden sm:inline">
+            Hola, <strong id="saludo-titular" class="font-semibold text-[#0F172A]">Titular</strong>
+          </span>
+          <button
+            id="btn-cerrar-sesion"
+            type="button"
+            class="text-xs sm:text-sm font-medium text-slate-600 hover:text-[#0F172A] border border-[#E2E8F0] hover:bg-slate-50 rounded-lg px-3 py-1.5 transition cursor-pointer"
+          >
+            Cerrar sesión
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Contenido principal -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-7 space-y-6">
+
+      <!-- Alerta global del panel (soporta botón directo para Ticket PDF) -->
+      <div id="alerta-panel" class="hidden rounded-xl px-4 py-3 text-sm" role="alert"></div>
+
+      <!-- Tarjeta Principal de Resumen -->
+      <section id="seccion-resumen" class="bg-white border border-[#E2E8F0] rounded-2xl p-6 shadow-sm">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+          <div>
+            <div class="flex flex-wrap items-center gap-2.5 mb-2">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Saldo disponible</span>
+              <button
+                id="badge-kyc"
+                type="button"
+                class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold transition"
+              >
+                --
+              </button>
+            </div>
+            <p id="saldo-disponible" class="text-3xl sm:text-4xl font-bold tracking-tight text-[#0F172A] numeros-tabulares">
+              $0.00 MXN
+            </p>
+            <p id="saludo-movil" class="text-sm text-slate-500 mt-1 sm:hidden"></p>
+          </div>
+
+          <div class="flex flex-col sm:items-end gap-3">
+            <button
+              id="btn-descargar-pdf"
+              type="button"
+              class="btn-nopal inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold cursor-pointer"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 16v-8m0 8l-3-3m3 3l3-3M4 17v1a2 2 0 002 2h12a2 2 0 002-2v-1" />
+              </svg>
+              Descargar Estado de Cuenta (PDF)
+            </button>
+          </div>
+        </div>
+
+        <!-- Número de cuenta y CLABE con botón Copiar -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-6 pt-5 border-t border-[#E2E8F0]">
+          <div class="flex items-center justify-between gap-3 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl px-4 py-3">
+            <div>
+              <p class="text-xs text-slate-500 font-medium">Número de cuenta</p>
+              <p id="texto-cuenta" class="text-sm font-semibold text-[#0F172A] numeros-tabulares mt-0.5">----------</p>
+            </div>
+            <button
+              type="button"
+              data-copiar="cuenta"
+              class="btn-copiar text-xs font-semibold text-[#15803D] hover:text-[#166534] bg-white border border-[#E2E8F0] rounded-lg px-2.5 py-1.5 transition cursor-pointer shrink-0"
+            >
+              Copiar
+            </button>
+          </div>
+
+          <div class="flex items-center justify-between gap-3 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl px-4 py-3">
+            <div>
+              <p class="text-xs text-slate-500 font-medium">CLABE Interbancaria</p>
+              <p id="texto-clabe" class="text-sm font-semibold text-[#0F172A] numeros-tabulares mt-0.5">------------------</p>
+            </div>
+            <button
+              type="button"
+              data-copiar="clabe"
+              class="btn-copiar text-xs font-semibold text-[#15803D] hover:text-[#166534] bg-white border border-[#E2E8F0] rounded-lg px-2.5 py-1.5 transition cursor-pointer shrink-0"
+            >
+              Copiar
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Recuadro KYC (VISIBLE ÚNICAMENTE SI estado_kyc === "PENDIENTE") -->
+      <section id="seccion-kyc-pendiente" class="hidden bg-white border border-[#FECACA] rounded-2xl p-6 shadow-sm">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-center">
+          <div class="alerta-error rounded-xl p-4 text-sm">
+            <p class="font-semibold mb-1">Verificación de identidad requerida (KYC Pendiente)</p>
+            <p class="text-xs leading-relaxed">
+              Tu cuenta tiene un límite de <strong>$1,000.00 MXN</strong> por envío. Sube tu INE o Pasaporte (JPG, PNG o PDF, máx. 5 MB) para desbloquear transferencias de hasta $500,000.00 MXN.
+            </p>
+          </div>
+
+          <form id="form-kyc" class="space-y-3">
+            <label for="kyc-archivo" class="block text-sm font-medium text-[#0F172A]">
+              Subir identificación oficial
+            </label>
+            <div class="flex flex-col sm:flex-row gap-3">
+              <input
+                id="kyc-archivo"
+                type="file"
+                accept=".jpg,.jpeg,.png,.pdf"
+                required
+                class="input-archivo-kyc flex-1 text-xs text-slate-600 border border-[#E2E8F0] rounded-xl p-2 bg-[#F8FAFC]"
+              />
+              <button
+                id="btn-subir-kyc"
+                type="submit"
+                class="btn-nopal rounded-xl py-2.5 px-5 text-sm font-semibold cursor-pointer shrink-0"
+              >
+                Verificar cuenta
+              </button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- Módulos operativos principales -->
+      <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+        <!-- Módulo A: Transferir Dinero (Internas NopalPay + Externas SPEI) -->
+        <div id="seccion-transferir" class="bg-white border border-[#E2E8F0] rounded-2xl p-6 shadow-sm">
+          <h2 class="text-base font-bold text-[#0F172A] mb-1">Transferir Dinero</h2>
+          <p class="text-xs text-slate-500 mb-5">Envíos inmediatos a NopalPay o SPEI externo (10 a 18 dígitos).</p>
+
+          <form id="form-transferencia" class="space-y-3.5" novalidate>
+            <div>
+              <label for="tx-destino" class="block text-sm font-medium text-[#0F172A] mb-1">
+                Cuenta, tarjeta o CLABE destino
+              </label>
+              <input
+                id="tx-destino"
+                type="text"
+                inputmode="numeric"
+                required
+                maxlength="18"
+                placeholder="10 a 18 dígitos"
+                class="campo-nopal w-full rounded-xl px-3.5 py-2 text-sm numeros-tabulares"
+              />
+            </div>
+
+            <div>
+              <label for="tx-beneficiario" class="block text-sm font-medium text-[#0F172A] mb-1">
+                Beneficiario (opcional para SPEI)
+              </label>
+              <input
+                id="tx-beneficiario"
+                type="text"
+                maxlength="120"
+                placeholder="Ej. BBVA / Juan Pérez"
+                class="campo-nopal w-full rounded-xl px-3.5 py-2 text-sm"
+              />
+            </div>
+
+            <div>
+              <label for="tx-monto" class="block text-sm font-medium text-[#0F172A] mb-1">
+                Monto (MXN)
+              </label>
+              <input
+                id="tx-monto"
+                type="number"
+                step="0.01"
+                min="0.01"
+                max="500000"
+                required
+                placeholder="0.00"
+                class="campo-nopal w-full rounded-xl px-3.5 py-2 text-sm numeros-tabulares"
+              />
+            </div>
+
+            <div>
+              <label for="tx-concepto" class="block text-sm font-medium text-[#0F172A] mb-1">
+                Concepto (opcional)
+              </label>
+              <input
+                id="tx-concepto"
+                type="text"
+                maxlength="150"
+                placeholder="Ej. Pago de renta"
+                class="campo-nopal w-full rounded-xl px-3.5 py-2 text-sm"
+              />
+            </div>
+
+            <button
+              id="btn-transferir"
+              type="submit"
+              class="btn-nopal w-full rounded-xl py-2.5 px-4 text-sm font-semibold cursor-pointer"
+            >
+              Enviar Transferencia
+            </button>
+          </form>
+        </div>
+
+        <!-- Módulo B: Pagar Servicios -->
+        <div id="seccion-servicios" class="bg-white border border-[#E2E8F0] rounded-2xl p-6 shadow-sm flex flex-col justify-between">
+          <div>
+            <h2 class="text-base font-bold text-[#0F172A] mb-1">Pagar Servicios</h2>
+            <p class="text-xs text-slate-500 mb-5">Liquida tus recibos al instante sin comisiones.</p>
+
+            <form id="form-servicios" class="space-y-3.5" novalidate>
+              <div>
+                <label for="srv-tipo" class="block text-sm font-medium text-[#0F172A] mb-1">
+                  Servicio
+                </label>
+                <select id="srv-tipo" class="campo-nopal w-full rounded-xl px-3.5 py-2 text-sm">
+                  <option value="CFE Luz">CFE Luz</option>
+                  <option value="Agua CDMX">Agua CDMX</option>
+                  <option value="Internet / Telefonía">Internet / Telefonía</option>
+                  <option value="Gas Natural">Gas Natural</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="srv-referencia" class="block text-sm font-medium text-[#0F172A] mb-1">
+                  Número de referencia o contrato
+                </label>
+                <input
+                  id="srv-referencia"
+                  type="text"
+                  required
+                  minlength="8"
+                  maxlength="20"
+                  placeholder="8 a 20 caracteres"
+                  class="campo-nopal w-full rounded-xl px-3.5 py-2 text-sm numeros-tabulares"
+                />
+              </div>
+
+              <div>
+                <label for="srv-monto" class="block text-sm font-medium text-[#0F172A] mb-1">
+                  Monto (MXN)
+                </label>
+                <input
+                  id="srv-monto"
+                  type="number"
+                  step="0.01"
+                  min="0.01"
+                  max="500000"
+                  required
+                  placeholder="0.00"
+                  class="campo-nopal w-full rounded-xl px-3.5 py-2 text-sm numeros-tabulares"
+                />
+              </div>
+
+              <button
+                id="btn-pagar-servicio"
+                type="submit"
+                class="btn-nopal w-full rounded-xl py-2.5 px-4 text-sm font-semibold cursor-pointer"
+              >
+                Pagar Servicio
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Módulo C: Abonar / Recargar Saldo -->
+        <div id="seccion-depositos" class="bg-white border border-[#E2E8F0] rounded-2xl p-6 shadow-sm flex flex-col justify-between">
+          <div>
+            <h2 class="text-base font-bold text-[#0F172A] mb-1">Abonar / Recargar Saldo</h2>
+            <p class="text-xs text-slate-500 mb-5">Aumenta el saldo de tu cuenta de $1.00 a $50,000.00 MXN.</p>
+
+            <form id="form-deposito" class="space-y-3.5" novalidate>
+              <div>
+                <label for="dep-monto" class="block text-sm font-medium text-[#0F172A] mb-1">
+                  Monto a abonar (MXN)
+                </label>
+                <input
+                  id="dep-monto"
+                  type="number"
+                  step="0.01"
+                  min="1"
+                  max="50000"
+                  required
+                  placeholder="Ej. 1500.00"
+                  class="campo-nopal w-full rounded-xl px-3.5 py-2 text-sm numeros-tabulares"
+                />
+              </div>
+
+              <div>
+                <label for="dep-concepto" class="block text-sm font-medium text-[#0F172A] mb-1">
+                  Concepto (opcional)
+                </label>
+                <input
+                  id="dep-concepto"
+                  type="text"
+                  maxlength="150"
+                  placeholder="Ej. Recarga en efectivo"
+                  class="campo-nopal w-full rounded-xl px-3.5 py-2 text-sm"
+                />
+              </div>
+
+              <button
+                id="btn-depositar"
+                type="submit"
+                class="btn-nopal w-full rounded-xl py-2.5 px-4 text-sm font-semibold cursor-pointer"
+              >
+                Abonar Saldo
+              </button>
+            </form>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- Historial de Movimientos -->
+      <section class="bg-white border border-[#E2E8F0] rounded-2xl shadow-sm overflow-hidden">
+        <div class="px-6 py-4 border-b border-[#E2E8F0] flex items-center justify-between">
+          <h2 class="text-base font-bold text-[#0F172A]">Historial de Movimientos</h2>
+          <span id="contador-movimientos" class="text-xs font-medium text-slate-500">0 movimientos</span>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-[#F8FAFC] border-b border-[#E2E8F0] text-xs font-semibold uppercase tracking-wider text-slate-500">
+                <th class="py-3 px-6">Folio</th>
+                <th class="py-3 px-6">Concepto / Destino</th>
+                <th class="py-3 px-6">Fecha / Hora</th>
+                <th class="py-3 px-6 text-right">Monto</th>
+                <th class="py-3 px-6 text-right">Comprobante</th>
+              </tr>
+            </thead>
+            <tbody id="tabla-movimientos" class="divide-y divide-[#E2E8F0] text-sm">
+              <tr>
+                <td colspan="5" class="py-8 px-6 text-center text-slate-400">
+                  Cargando movimientos...
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Modal: Centro de Ayuda y Seguridad -->
+    <div
+      id="modal-ayuda"
+      class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 px-4 py-6"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="titulo-modal-ayuda"
+    >
+      <div class="bg-white border border-[#E2E8F0] rounded-2xl max-w-lg w-full p-6 shadow-xl space-y-4">
+        <div class="flex items-center justify-between border-b border-[#E2E8F0] pb-3">
+          <h3 id="titulo-modal-ayuda" class="text-lg font-bold text-[#0F172A]">Centro de Ayuda y Seguridad</h3>
+          <button
+            id="btn-cerrar-ayuda"
+            type="button"
+            aria-label="Cerrar centro de ayuda"
+            class="p-1.5 rounded-lg text-slate-500 hover:text-[#0F172A] hover:bg-slate-100 transition cursor-pointer"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="space-y-3 text-sm text-slate-600 max-h-[65vh] overflow-y-auto pr-1">
+          <div class="bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl p-3.5">
+            <p class="font-semibold text-[#0F172A] mb-1">¿Por qué tengo límite de $1,000.00 MXN?</p>
+            <p class="text-xs leading-relaxed">
+              Las cuentas en estatus <strong>PENDIENTE</strong> tienen un tope de $1,000.00 MXN por transferencia. Al subir tu identificación oficial (INE o Pasaporte en JPG, PNG o PDF), tu límite sube automáticamente a $500,000.00 MXN.
+            </p>
+          </div>
+
+          <div class="bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl p-3.5">
+            <p class="font-semibold text-[#0F172A] mb-1">Transferencias NopalPay vs. SPEI Externas</p>
+            <p class="text-xs leading-relaxed">
+              Si ingresas una cuenta (10 dígitos) o CLABE (18 dígitos) de NopalPay, el abono se refleja al instante en la cuenta receptora. Si ingresas cualquier otra cuenta, tarjeta o CLABE bancaria válida (10 a 18 dígitos), se procesa como transferencia <strong>SPEI Externa</strong>.
+            </p>
+          </div>
+
+          <div class="bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl p-3.5">
+            <p class="font-semibold text-[#0F172A] mb-1">Folios únicos y Tickets PDF</p>
+            <p class="text-xs leading-relaxed">
+              Cada movimiento genera un folio único <code class="font-mono text-[#15803D]">NP-XXXXXXXX</code> con sello digital SHA-256. Puedes descargar el ticket PDF individual desde la alerta de confirmación o desde cualquier fila del historial.
+            </p>
+          </div>
+
+          <div class="bg-[#F0fdf4] border border-[#bbf7d0] rounded-xl p-3.5 text-[#15803D]">
+            <p class="font-semibold mb-1">Soporte NopalPay 24/7</p>
+            <p class="text-xs">
+              Correo: <strong>soporte@nopalpay.mx</strong> | Línea segura CDMX: <strong>55 8000 6672</strong>
+            </p>
+          </div>
+        </div>
+
+        <div class="pt-2 flex justify-end">
+          <button
+            id="btn-entendido-ayuda"
+            type="button"
+            class="btn-nopal rounded-xl px-5 py-2 text-sm font-semibold cursor-pointer"
+          >
+            Entendido
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Lógica blindada de sesión, operaciones bancarias, drawer y descargas Blob -->
+  <script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+$kind: http-request
+url: "{{base_url}}/api/transferencias"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "cuenta_destino": "1000000001",
+      "monto": 10.00,
+      "concepto": "Autotransferencia inválida"
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{token_diego}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Autotransferencia es rechazada con HTTP 400', function () {
+          pm.response.to.have.status(400);
+      });
+      pm.test('Mensaje indica que no se puede transferir a la propia cuenta', function () {
+          const data = pm.response.json();
+          pm.expect(data.detail).to.include('propia cuenta');
+      });
+    language: text/javascript
+order: 5000

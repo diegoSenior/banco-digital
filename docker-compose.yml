@@ -1,0 +1,47 @@
+# Orquestación de servicios de NopalPay (PostgreSQL, Adminer y Backend FastAPI)
+services:
+  # Base de datos relacional PostgreSQL 16
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    env_file:
+      - .env
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  # Administrador web ligero para inspeccionar PostgreSQL
+  adminer:
+    image: adminer:latest
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # API Backend construida con FastAPI y Uvicorn
+  app:
+    build:
+      context: ./backend
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ./uploads:/app/uploads
+      - ./frontend:/app/frontend
+
+# Volúmenes persistentes del proyecto
+volumes:
+  pgdata:

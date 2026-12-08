@@ -1,0 +1,7 @@
+$kind: collection
+description: Colección oficial de pruebas funcionales y de seguridad (cliente tóxico) para la plataforma bancaria NopalPay.
+variables:
+  base_url: http://localhost:8000
+  token_diego: ""
+  token_melisa: ""
+  ultimo_folio: ""

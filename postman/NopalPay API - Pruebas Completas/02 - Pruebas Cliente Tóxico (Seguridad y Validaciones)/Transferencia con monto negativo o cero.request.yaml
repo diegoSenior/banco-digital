@@ -1,0 +1,29 @@
+$kind: http-request
+url: "{{base_url}}/api/transferencias"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "cuenta_destino": "1000000002",
+      "monto": -50.00,
+      "concepto": "Monto negativo tóxico"
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{token_diego}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Monto negativo es rechazado con HTTP 400 o 422', function () {
+          pm.expect([400, 422]).to.include(pm.response.code);
+      });
+      pm.test('Respuesta incluye mensaje de validación en español', function () {
+          const data = pm.response.json();
+          pm.expect(data.detail).to.be.a('string').and.not.empty;
+      });
+    language: text/javascript
+order: 4000

@@ -1,0 +1,33 @@
+$kind: http-request
+name: Transferencia Interna Diego -> Melisa
+url: "{{base_url}}/api/transferencias"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "cuenta_destino": "1000000002",
+      "monto": 100.00,
+      "concepto": "Transferencia interna Postman"
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{token_diego}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Transferencia interna exitosa devuelve HTTP 200 o 201', function () {
+          pm.expect([200, 201]).to.include(pm.response.code);
+      });
+      pm.test('Guarda ultimo_folio y valida nuevo_saldo', function () {
+          const data = pm.response.json();
+          pm.expect(data.folio).to.match(/^NP-/);
+          pm.expect(data.tipo_operacion).to.eql('TRANSFERENCIA_INTERNA');
+          pm.expect(data).to.have.property('nuevo_saldo');
+          pm.collectionVariables.set('ultimo_folio', data.folio);
+      });
+    language: text/javascript
+order: 6000

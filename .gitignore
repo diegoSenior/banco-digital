@@ -1,0 +1,24 @@
+# Archivos de entorno sensibles
+.env
+
+# Caché y artefactos de Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.venv/
+venv/
+
+# Archivos subidos por usuarios (conservando .gitkeep)
+uploads/*
+!uploads/.gitkeep
+
+# Datos locales de PostgreSQL
+pgdata/
+postgres_data/
+data/postgres/
+*.sqlite3
+
+# Archivos del sistema operativo
+.DS_Store
+Thumbs.db

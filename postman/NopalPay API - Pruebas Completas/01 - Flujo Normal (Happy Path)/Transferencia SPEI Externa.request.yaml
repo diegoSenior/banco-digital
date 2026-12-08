@@ -1,0 +1,32 @@
+$kind: http-request
+url: "{{base_url}}/api/transferencias"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "cuenta_destino": "4152313012345678",
+      "beneficiario": "BBVA / Juan Pérez",
+      "monto": 50.00,
+      "concepto": "Transferencia SPEI Postman"
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{token_diego}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Transferencia SPEI exitosa devuelve HTTP 200 o 201', function () {
+          pm.expect([200, 201]).to.include(pm.response.code);
+      });
+      pm.test('Registra tipo TRANSFERENCIA_SPEI con folio válido', function () {
+          const data = pm.response.json();
+          pm.expect(data.folio).to.match(/^NP-/);
+          pm.expect(data.tipo_operacion).to.eql('TRANSFERENCIA_SPEI');
+          pm.expect(data.destinatario).to.eql('BBVA / Juan Pérez');
+      });
+    language: text/javascript
+order: 7000

@@ -1,0 +1,12 @@
+# Dependencias principales del backend de NopalPay
+fastapi
+uvicorn[standard]
+sqlalchemy
+psycopg2-binary
+python-jose[cryptography]
+bcrypt
+python-multipart
+fpdf2
+openpyxl
+python-docx
+pydantic[email]

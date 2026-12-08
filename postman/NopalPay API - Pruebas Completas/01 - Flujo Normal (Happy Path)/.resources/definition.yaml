@@ -1,0 +1,3 @@
+$kind: collection
+description: Recorrido completo de operación bancaria normal con tokens JWT válidos.
+order: 1000

@@ -1,0 +1,24 @@
+$kind: http-request
+url: "{{base_url}}/api/auth/login"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "email": "diego@nopalpay.mx",
+      "password": "ClaveEquivocada99!"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Contraseña incorrecta devuelve HTTP 401', function () {
+          pm.response.to.have.status(401);
+      });
+      pm.test('Devuelve mensaje claro de credenciales inválidas', function () {
+          const data = pm.response.json();
+          pm.expect(data.detail).to.include('Credenciales inválidas');
+      });
+    language: text/javascript
+order: 2000

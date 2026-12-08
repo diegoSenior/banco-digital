@@ -1,0 +1,142 @@
+
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+
+
+     execution: local
+        script: k6/load_test.js
+        output: -
+
+     scenarios: (100.00%) 1 scenario, 15 max VUs, 50s max duration (incl. graceful stop):
+              * default: 15 looping VUs for 20s (gracefulStop: 30s)
+
+
+running (01.0s), 15/15 VUs, 0 complete and 0 interrupted iterations
+default   [   2% ] 15 VUs  00.4s/20s
+
+running (02.0s), 15/15 VUs, 15 complete and 0 interrupted iterations
+default   [   7% ] 15 VUs  01.4s/20s
+
+running (03.0s), 15/15 VUs, 81 complete and 0 interrupted iterations
+default   [  12% ] 15 VUs  02.4s/20s
+
+running (04.0s), 15/15 VUs, 144 complete and 0 interrupted iterations
+default   [  17% ] 15 VUs  03.4s/20s
+
+running (05.0s), 15/15 VUs, 207 complete and 0 interrupted iterations
+default   [  22% ] 15 VUs  04.4s/20s
+
+running (06.0s), 15/15 VUs, 272 complete and 0 interrupted iterations
+default   [  27% ] 15 VUs  05.4s/20s
+
+running (07.0s), 15/15 VUs, 337 complete and 0 interrupted iterations
+default   [  32% ] 15 VUs  06.4s/20s
+
+running (08.0s), 15/15 VUs, 396 complete and 0 interrupted iterations
+default   [  37% ] 15 VUs  07.4s/20s
+
+running (09.0s), 15/15 VUs, 454 complete and 0 interrupted iterations
+default   [  42% ] 15 VUs  08.4s/20s
+
+running (10.0s), 15/15 VUs, 513 complete and 0 interrupted iterations
+default   [  47% ] 15 VUs  09.4s/20s
+
+running (11.0s), 15/15 VUs, 573 complete and 0 interrupted iterations
+default   [  52% ] 15 VUs  10.4s/20s
+
+running (12.0s), 15/15 VUs, 634 complete and 0 interrupted iterations
+default   [  57% ] 15 VUs  11.4s/20s
+
+running (13.0s), 15/15 VUs, 693 complete and 0 interrupted iterations
+default   [  62% ] 15 VUs  12.4s/20s
+
+running (14.0s), 15/15 VUs, 753 complete and 0 interrupted iterations
+default   [  67% ] 15 VUs  13.4s/20s
+
+running (15.0s), 15/15 VUs, 815 complete and 0 interrupted iterations
+default   [  72% ] 15 VUs  14.4s/20s
+
+running (16.0s), 15/15 VUs, 874 complete and 0 interrupted iterations
+default   [  77% ] 15 VUs  15.4s/20s
+
+running (17.0s), 15/15 VUs, 932 complete and 0 interrupted iterations
+default   [  82% ] 15 VUs  16.4s/20s
+
+running (18.0s), 15/15 VUs, 992 complete and 0 interrupted iterations
+default   [  87% ] 15 VUs  17.4s/20s
+
+running (19.0s), 15/15 VUs, 1053 complete and 0 interrupted iterations
+default   [  92% ] 15 VUs  18.4s/20s
+
+running (20.0s), 15/15 VUs, 1115 complete and 0 interrupted iterations
+default   [  97% ] 15 VUs  19.4s/20s
+
+running (21.0s), 00/15 VUs, 1169 complete and 0 interrupted iterations
+default ✓ [ 100% ] 15 VUs  20s
+
+
+  █ THRESHOLDS 
+
+    checks
+    ✓ 'rate>0.99' rate=100.00%
+
+    errores_500
+    ✓ 'count==0' count=0
+
+    fugas_integridad
+    ✓ 'count==0' count=0
+
+    http_req_duration
+    ✓ 'p(95)<500' p(95)=106.17ms
+
+    http_req_failed
+    ✓ 'rate<0.01' rate=0.00%
+
+    saldos_negativos
+    ✓ 'count==0' count=0
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 5876    274.279771/s
+    checks_succeeded...: 100.00% 5876 out of 5876
+    checks_failed......: 0.00%   0 out of 5876
+
+    ✓ health check responde 200
+    ✓ login devuelve HTTP 200
+    ✓ login entrega access_token
+    ✓ GET /api/me responde 200
+    ✓ saldo consultado nunca es negativo
+    ✓ transferencia sin error 500
+    ✓ transferencia responde 201
+    ✓ nuevo saldo tras transferir >= 0
+
+    CUSTOM
+    errores_500....................: 0      0/s
+    fugas_integridad...............: 0      0/s
+    saldos_negativos...............: 0      0/s
+
+    HTTP
+    http_req_duration..............: avg=53.81ms  min=3.44ms   med=41.74ms max=1.26s p(90)=91.02ms p(95)=106.17ms
+      { expected_response:true }...: avg=53.81ms  min=3.44ms   med=41.74ms max=1.26s p(90)=91.02ms p(95)=106.17ms
+    http_req_failed................: 0.00%  0 out of 2358
+    http_reqs......................: 2358   110.066661/s
+
+    EXECUTION
+    iteration_duration.............: avg=258.55ms min=166.82ms med=247.3ms max=1.52s p(90)=303.9ms p(95)=323.25ms
+    iterations.....................: 1169   54.566551/s
+    vus............................: 0      min=0         max=15
+    vus_max........................: 15     min=15        max=15
+
+    NETWORK
+    data_received..................: 22 MB  1.0 MB/s
+    data_sent......................: 794 kB 37 kB/s
+
+
+
+
+running (21.4s), 00/15 VUs, 1169 complete and 0 interrupted iterations
+default ✓ [ 100% ] 15 VUs  20s

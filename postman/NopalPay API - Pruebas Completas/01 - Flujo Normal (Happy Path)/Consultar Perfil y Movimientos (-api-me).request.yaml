@@ -1,0 +1,23 @@
+$kind: http-request
+name: Consultar Perfil y Movimientos (/api/me)
+url: "{{base_url}}/api/me"
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: "{{token_diego}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Perfil autenticado devuelve HTTP 200', function () {
+          pm.response.to.have.status(200);
+      });
+      pm.test('Contiene datos bancarios e historial de movimientos', function () {
+          const data = pm.response.json();
+          pm.expect(data).to.have.property('numero_cuenta');
+          pm.expect(data).to.have.property('clabe');
+          pm.expect(data).to.have.property('saldo');
+          pm.expect(data.movimientos).to.be.an('array');
+      });
+    language: text/javascript
+order: 4000

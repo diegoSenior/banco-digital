@@ -1,0 +1,13 @@
+# Use this workspace to collaborate
+workspace:
+  id: 96ec44d4-bcea-4184-85c0-c46707f5d6b1
+
+localResources:
+  collections:
+    - ../NopalPay API - Pruebas Completas
+
+# Each entry here maps a local resource to one or more corresponding objects in Postman Cloud
+
+cloudResources:
+  collections:
+    ../NopalPay API - Pruebas Completas: 9f6a1c8b-7e1b-4c5b-9a3f-202600000001

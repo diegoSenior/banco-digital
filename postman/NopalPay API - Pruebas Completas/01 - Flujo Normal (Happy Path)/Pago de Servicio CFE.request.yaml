@@ -1,0 +1,31 @@
+$kind: http-request
+url: "{{base_url}}/api/servicios/pagar"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "servicio": "CFE Luz",
+      "referencia": "CFE98765432",
+      "monto": 100.00
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{token_diego}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Pago de servicio exitoso devuelve HTTP 200 o 201', function () {
+          pm.expect([200, 201]).to.include(pm.response.code);
+      });
+      pm.test('Devuelve folio y tipo PAGO_SERVICIO', function () {
+          const data = pm.response.json();
+          pm.expect(data.folio).to.match(/^NP-/);
+          pm.expect(data.tipo_operacion).to.eql('PAGO_SERVICIO');
+          pm.expect(data.servicio).to.eql('CFE Luz');
+      });
+    language: text/javascript
+order: 8000

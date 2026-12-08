@@ -1,0 +1,159 @@
+/* Estilos personalizados minimalistas para NopalPay */
+
+:root {
+  --fondo-pagina: #f8fafc;
+  --fondo-tarjeta: #ffffff;
+  --borde-suave: #e2e8f0;
+  --texto-principal: #0f172a;
+  --texto-secundario: #475569;
+  --verde-nopal: #15803d;
+  --verde-nopal-hover: #166534;
+  --rojo-alerta: #dc2626;
+}
+
+/* Base tipográfica limpia con alta legibilidad financiera */
+body {
+  background-color: var(--fondo-pagina);
+  color: var(--texto-principal);
+  font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Números tabulares para alinear montos, cuentas y CLABE */
+.numeros-tabulares {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Botón principal Verde Nopal */
+.btn-nopal {
+  background-color: var(--verde-nopal);
+  color: #ffffff;
+  transition: background-color 0.15s ease, opacity 0.15s ease, transform 0.1s ease;
+}
+
+.btn-nopal:hover:not(:disabled) {
+  background-color: var(--verde-nopal-hover);
+}
+
+.btn-nopal:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.btn-nopal:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+/* Enfoque accesible de formularios en Verde Nopal */
+.campo-nopal {
+  border: 1px solid var(--borde-suave);
+  background-color: #ffffff;
+  color: var(--texto-principal);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.campo-nopal:focus {
+  outline: none;
+  border-color: var(--verde-nopal);
+  box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.14);
+}
+
+/* Pestañas de acceso (Login / Abrir Cuenta) */
+.tab-acceso {
+  color: var(--texto-secundario);
+  border-bottom: 2px solid transparent;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.tab-acceso.activa {
+  color: var(--verde-nopal);
+  border-bottom-color: var(--verde-nopal);
+}
+
+/* Alertas de éxito (Verde Nopal) y error (Rojo Alerta) */
+.alerta-exito {
+  background-color: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  color: #15803d;
+}
+
+.alerta-error {
+  background-color: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #dc2626;
+}
+
+/* Insignias KYC */
+.insignia-verificada {
+  background-color: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  color: #15803d;
+}
+
+.insignia-pendiente {
+  background-color: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #dc2626;
+}
+
+/* Colores de montos en historial */
+.monto-ingreso {
+  color: #15803d;
+}
+
+.monto-cargo {
+  color: #dc2626;
+}
+
+/* Selector de archivo limpio */
+.input-archivo-kyc::file-selector-button {
+  margin-right: 12px;
+  border: 1px solid var(--borde-suave);
+  background-color: #f8fafc;
+  color: var(--texto-principal);
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.input-archivo-kyc::file-selector-button:hover {
+  background-color: #f1f5f9;
+}
+
+/* Menú lateral desplegable (Drawer) */
+.drawer-panel {
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.drawer-abierto {
+  transform: translateX(0);
+}
+
+.drawer-cerrado {
+  transform: translateX(-100%);
+}
+
+/* Resaltado temporal al navegar desde el drawer */
+.seccion-destacada {
+  box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.24);
+  transition: box-shadow 0.3s ease;
+}
+
+/* Transición sutil al mostrar vistas */
+.vista-fade {
+  animation: fadeInVista 0.18s ease-out;
+}
+
+@keyframes fadeInVista {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

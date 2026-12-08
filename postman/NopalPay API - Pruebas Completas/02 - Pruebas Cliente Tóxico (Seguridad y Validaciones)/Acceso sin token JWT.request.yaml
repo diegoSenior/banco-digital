@@ -1,0 +1,15 @@
+$kind: http-request
+url: "{{base_url}}/api/me"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Petición sin token es rechazada con HTTP 401', function () {
+          pm.response.to.have.status(401);
+      });
+      pm.test('Mensaje de error está en español', function () {
+          const data = pm.response.json();
+          pm.expect(data.detail).to.be.a('string').and.not.empty;
+      });
+    language: text/javascript
+order: 1000

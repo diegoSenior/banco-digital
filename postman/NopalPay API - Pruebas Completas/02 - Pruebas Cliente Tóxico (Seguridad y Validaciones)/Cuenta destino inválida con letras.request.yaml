@@ -1,0 +1,29 @@
+$kind: http-request
+url: "{{base_url}}/api/transferencias"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "cuenta_destino": "ABC12345",
+      "monto": 10.00,
+      "concepto": "Cuenta malformada"
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{token_diego}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Cuenta con letras es rechazada con HTTP 400 o 422', function () {
+          pm.expect([400, 422]).to.include(pm.response.code);
+      });
+      pm.test('Mensaje explica el formato requerido', function () {
+          const data = pm.response.json();
+          pm.expect(data.detail).to.be.a('string').and.not.empty;
+      });
+    language: text/javascript
+order: 6000

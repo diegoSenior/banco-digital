@@ -1,0 +1,18 @@
+$kind: http-request
+url: "{{base_url}}/api/reportes/constancia.docx"
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: "{{token_diego}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Constancia en Word devuelve HTTP 200', function () {
+          pm.response.to.have.status(200);
+      });
+      pm.test('Content-Type corresponde a Word (.docx)', function () {
+          pm.expect(pm.response.headers.get('Content-Type')).to.include('wordprocessingml');
+      });
+    language: text/javascript
+order: 12000

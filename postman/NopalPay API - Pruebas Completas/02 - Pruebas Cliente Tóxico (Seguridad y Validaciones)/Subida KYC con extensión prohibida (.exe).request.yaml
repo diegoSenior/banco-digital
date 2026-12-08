@@ -1,0 +1,34 @@
+$kind: http-request
+url: "{{base_url}}/api/kyc/upload"
+method: POST
+headers:
+  Content-Type: multipart/form-data; boundary=----NopalPayBoundary
+body:
+  type: text
+  content: "------NopalPayBoundary\r
+
+    Content-Disposition: form-data; name=\"file\"; filename=\"malicioso.exe\"\r
+
+    Content-Type: application/octet-stream\r
+
+    \r
+
+    MZ_EJECUTABLE_PRUEBA\r
+
+    ------NopalPayBoundary--\r\n"
+auth:
+  type: bearer
+  credentials:
+    token: "{{token_melisa}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Archivo .exe es rechazado con HTTP 400', function () {
+          pm.response.to.have.status(400);
+      });
+      pm.test('Indica los formatos válidos permitidos', function () {
+          const data = pm.response.json();
+          pm.expect(data.detail).to.include('Formato no permitido');
+      });
+    language: text/javascript
+order: 7000
