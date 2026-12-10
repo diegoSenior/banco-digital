@@ -28,7 +28,7 @@ class Usuario(Base):
     estado_kyc: Mapped[str] = mapped_column(String(20), nullable=False, default="PENDIENTE")
     documento_ruta: Mapped[str | None] = mapped_column(String(255), nullable=True)
     creado_en: Mapped[datetime] = mapped_column(
-        DateTime,
+        DateTime(timezone=True),
         nullable=False,
         server_default=func.current_timestamp(),
     )
@@ -56,7 +56,7 @@ class Movimiento(Base):
     monto: Mapped[Decimal] = mapped_column(Numeric(12, 2), nullable=False)
     concepto: Mapped[str | None] = mapped_column(String(150), nullable=True)
     creado_en: Mapped[datetime] = mapped_column(
-        DateTime,
+        DateTime(timezone=True),
         nullable=False,
         server_default=func.current_timestamp(),
     )

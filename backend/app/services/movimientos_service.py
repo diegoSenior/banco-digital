@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session, joinedload
 
 from app.models import Movimiento
 from app.schemas import MovimientoResponse
+from app.utils.time_utils import a_cdmx
 
 
 def serializar_movimiento(mov: Movimiento, usuario_id: int) -> MovimientoResponse:
@@ -26,7 +27,7 @@ def serializar_movimiento(mov: Movimiento, usuario_id: int) -> MovimientoRespons
             contraparte_cuenta=mov.cuenta_destino.numero_cuenta if mov.cuenta_destino else None,
             monto=mov.monto,
             concepto=mov.concepto or "Depósito / Recarga de saldo",
-            creado_en=mov.creado_en,
+            creado_en=a_cdmx(mov.creado_en),
         )
 
     if tipo_op == "PAGO_SERVICIO":
@@ -45,7 +46,7 @@ def serializar_movimiento(mov: Movimiento, usuario_id: int) -> MovimientoRespons
             contraparte_cuenta=mov.cuenta_destino_externa,
             monto=mov.monto,
             concepto=mov.concepto or f"Pago de servicio {servicio}",
-            creado_en=mov.creado_en,
+            creado_en=a_cdmx(mov.creado_en),
         )
 
     if tipo_op == "TRANSFERENCIA_SPEI":
@@ -64,7 +65,7 @@ def serializar_movimiento(mov: Movimiento, usuario_id: int) -> MovimientoRespons
             contraparte_cuenta=mov.cuenta_destino_externa,
             monto=mov.monto,
             concepto=mov.concepto or "Transferencia SPEI",
-            creado_en=mov.creado_en,
+            creado_en=a_cdmx(mov.creado_en),
         )
 
     # Transferencia interna entre cuentas de NopalPay
@@ -84,7 +85,7 @@ def serializar_movimiento(mov: Movimiento, usuario_id: int) -> MovimientoRespons
         contraparte_cuenta=contraparte.numero_cuenta if contraparte else None,
         monto=mov.monto,
         concepto=mov.concepto or "Transferencia NopalPay",
-        creado_en=mov.creado_en,
+        creado_en=a_cdmx(mov.creado_en),
     )
 
 

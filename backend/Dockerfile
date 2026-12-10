@@ -1,9 +1,17 @@
 # Imagen base ligera de Python 3.11
 FROM python:3.11-slim
 
-# Evita archivos .pyc y habilita salida de logs sin búfer
+# Evita archivos .pyc, habilita salida de logs sin búfer y fija la zona horaria CDMX
 ENV PYTHONDONTWRITEBYTECODE=1 \
-    PYTHONUNBUFFERED=1
+    PYTHONUNBUFFERED=1 \
+    TZ=America/Mexico_City
+
+# Instala tzdata para soporte completo de zoneinfo (America/Mexico_City) en imagen slim
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends tzdata && \
+    ln -snf /usr/share/zoneinfo/America/Mexico_City /etc/localtime && \
+    echo "America/Mexico_City" > /etc/timezone && \
+    rm -rf /var/lib/apt/lists/*
 
 # Directorio de trabajo dentro del contenedor
 WORKDIR /app

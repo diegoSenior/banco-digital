@@ -3,7 +3,7 @@
 from pathlib import Path
 import uuid
 
-from fastapi import APIRouter, Depends, File, HTTPException, UploadFile, status
+from fastapi import APIRouter, BackgroundTasks, Depends, File, HTTPException, UploadFile, status
 from fastapi.responses import FileResponse
 from sqlalchemy.orm import Session
 
@@ -12,6 +12,8 @@ from app.database import get_db
 from app.models import Usuario
 from app.schemas import KycUploadResponse
 from app.security import get_current_user
+from app.services.email_service import enviar_correo_kyc_verificado
+from app.utils.time_utils import ahora_cdmx
 
 router = APIRouter(tags=["Verificación KYC"])
 
@@ -38,6 +40,7 @@ def _validar_magic_bytes(extension: str, contenido: bytes) -> bool:
 
 @router.post("/api/kyc/upload", response_model=KycUploadResponse)
 async def subir_documento_kyc(
+    background_tasks: BackgroundTasks,
     file: UploadFile = File(...),
     usuario_actual: Usuario = Depends(get_current_user),
     db: Session = Depends(get_db),
@@ -83,6 +86,15 @@ async def subir_documento_kyc(
     db.add(usuario_actual)
     db.commit()
     db.refresh(usuario_actual)
+
+    # Notificación de confirmación de cuenta VERIFICADA en segundo plano
+    background_tasks.add_task(
+        enviar_correo_kyc_verificado,
+        destinatario_email=usuario_actual.email,
+        nombre_titular=usuario_actual.nombre_completo,
+        numero_cuenta=usuario_actual.numero_cuenta,
+        fecha=ahora_cdmx(),
+    )
 
     return KycUploadResponse(
         mensaje="Identificación verificada correctamente",

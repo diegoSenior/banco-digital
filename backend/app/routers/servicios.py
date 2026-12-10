@@ -2,13 +2,14 @@
 
 import uuid
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.models import Movimiento, Usuario
 from app.schemas import PagoServicioRequest, PagoServicioResponse
 from app.security import get_current_user
+from app.services.email_service import enviar_comprobante_pago_servicio
 
 router = APIRouter(tags=["Servicios"])
 
@@ -20,6 +21,7 @@ router = APIRouter(tags=["Servicios"])
 )
 def pagar_servicio(
     datos: PagoServicioRequest,
+    background_tasks: BackgroundTasks,
     usuario_actual: Usuario = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
@@ -62,6 +64,19 @@ def pagar_servicio(
     db.commit()
     db.refresh(remitente)
     db.refresh(movimiento)
+
+    # Comprobante de pago de servicio por correo en segundo plano
+    background_tasks.add_task(
+        enviar_comprobante_pago_servicio,
+        destinatario_email=remitente.email,
+        nombre_titular=remitente.nombre_completo,
+        folio=movimiento.folio,
+        servicio=datos.servicio,
+        referencia=datos.referencia,
+        monto=movimiento.monto,
+        saldo_restante=remitente.saldo,
+        fecha=movimiento.creado_en,
+    )
 
     return PagoServicioResponse(
         mensaje=f"Pago de {datos.servicio} realizado con éxito",

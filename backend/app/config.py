@@ -19,10 +19,11 @@ ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = int(os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", "120"))
 
 # Configuración SMTP para notificaciones por correo electrónico
-SMTP_HOST = os.getenv("SMTP_HOST", "smtp.gmail.com")
+SMTP_HOST = os.getenv("SMTP_HOST", "smtp.gmail.com").strip()
 SMTP_PORT = int(os.getenv("SMTP_PORT", "587"))
 SMTP_USER = os.getenv("SMTP_USER", "").strip()
 SMTP_PASSWORD = os.getenv("SMTP_PASSWORD", "")
+EMAIL_FROM_NAME = os.getenv("EMAIL_FROM_NAME", "NopalPay Banca Digital").strip() or "NopalPay Banca Digital"
 
 # Directorio de almacenamiento seguro para documentos KYC
 _uploads_env = os.getenv("UPLOADS_DIR", "/app/uploads")

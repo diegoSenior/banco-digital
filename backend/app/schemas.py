@@ -6,6 +6,8 @@ import re
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 
+from app.utils.time_utils import a_cdmx
+
 SERVICIOS_PERMITIDOS = (
     "CFE Luz",
     "Agua CDMX",
@@ -112,6 +114,12 @@ class UsuarioResponse(BaseModel):
     documento_ruta: str | None = None
     creado_en: datetime
 
+    @field_validator("creado_en", mode="after")
+    @classmethod
+    def convertir_creado_en_cdmx(cls, valor: datetime) -> datetime:
+        """Garantiza que la fecha serializada esté en zona horaria America/Mexico_City."""
+        return a_cdmx(valor)
+
 
 class AuthResponse(BaseModel):
     """Respuesta de autenticación con token JWT y perfil del usuario."""
@@ -138,6 +146,12 @@ class MovimientoResponse(BaseModel):
     monto: Decimal
     concepto: str | None
     creado_en: datetime
+
+    @field_validator("creado_en", mode="after")
+    @classmethod
+    def convertir_creado_en_cdmx(cls, valor: datetime) -> datetime:
+        """Garantiza que la fecha del movimiento esté en zona horaria America/Mexico_City."""
+        return a_cdmx(valor)
 
 
 class MeResponse(UsuarioResponse):
@@ -204,6 +218,12 @@ class TransferenciaResponse(BaseModel):
     saldo_actual: Decimal
     creado_en: datetime
 
+    @field_validator("creado_en", mode="after")
+    @classmethod
+    def convertir_creado_en_cdmx(cls, valor: datetime) -> datetime:
+        """Garantiza que la fecha del comprobante esté en zona horaria America/Mexico_City."""
+        return a_cdmx(valor)
+
 
 class PagoServicioRequest(BaseModel):
     """Datos de entrada para pago de servicios públicos o privados."""
@@ -252,6 +272,12 @@ class PagoServicioResponse(BaseModel):
     saldo_actual: Decimal
     creado_en: datetime
 
+    @field_validator("creado_en", mode="after")
+    @classmethod
+    def convertir_creado_en_cdmx(cls, valor: datetime) -> datetime:
+        """Garantiza que la fecha del comprobante esté en zona horaria America/Mexico_City."""
+        return a_cdmx(valor)
+
 
 class DepositoRequest(BaseModel):
     """Datos de entrada para abonar / recargar saldo a la cuenta propia."""
@@ -283,3 +309,9 @@ class DepositoResponse(BaseModel):
     nuevo_saldo: Decimal
     saldo_actual: Decimal
     creado_en: datetime
+
+    @field_validator("creado_en", mode="after")
+    @classmethod
+    def convertir_creado_en_cdmx(cls, valor: datetime) -> datetime:
+        """Garantiza que la fecha del comprobante esté en zona horaria America/Mexico_City."""
+        return a_cdmx(valor)

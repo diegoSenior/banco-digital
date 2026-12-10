@@ -1,6 +1,5 @@
 """Servicio de generación de estados de cuenta y tickets individuales en PDF usando fpdf2."""
 
-from datetime import datetime
 from decimal import Decimal
 import hashlib
 
@@ -9,6 +8,7 @@ from fpdf import FPDF
 from app.config import SECRET_KEY
 from app.models import Movimiento, Usuario
 from app.schemas import MovimientoResponse
+from app.utils.time_utils import FORMATO_FECHA_CDMX, ahora_cdmx, formatear_fecha_cdmx
 
 
 def _texto_pdf(texto: str | None) -> str:
@@ -107,7 +107,7 @@ class EstadoCuentaPDF(FPDF):
 
 def generar_estado_cuenta_pdf(usuario: Usuario, movimientos: list[MovimientoResponse]) -> bytes:
     """Construye el estado de cuenta bancario profesional con dos tarjetas paralelas y tabla estilizada."""
-    fecha_emision = datetime.now().strftime("%d/%m/%Y %H:%M:%S")
+    fecha_emision = ahora_cdmx().strftime(FORMATO_FECHA_CDMX)
     pdf = EstadoCuentaPDF(fecha_emision=fecha_emision)
     pdf.alias_nb_pages()
     pdf.set_auto_page_break(auto=True, margin=20)
@@ -203,8 +203,8 @@ def generar_estado_cuenta_pdf(usuario: Usuario, movimientos: list[MovimientoResp
     pdf.ln(8)
 
     # Encabezado de tabla en verde oscuro (#166534)
-    anchos = [32, 28, 96, 34]
-    titulos = ["Fecha", "Folio", "Descripción / Destino", "Monto"]
+    anchos = [35, 27, 94, 34]
+    titulos = ["Fecha (CDMX)", "Folio", "Descripción / Destino", "Monto"]
 
     def _dibujar_cabecera_tabla() -> None:
         pdf.set_fill_color(22, 101, 52)
@@ -238,12 +238,12 @@ def generar_estado_cuenta_pdf(usuario: Usuario, movimientos: list[MovimientoResp
             pdf.set_fill_color(255, 255, 255)
         pdf.set_draw_color(226, 232, 240)
 
-        fecha_fmt = mov.creado_en.strftime("%d/%m/%Y %H:%M") if mov.creado_en else "-"
+        fecha_fmt = formatear_fecha_cdmx(mov.creado_en)
         contraparte = mov.contraparte_nombre or "NopalPay"
         concepto = mov.concepto or "Operación NopalPay"
         descripcion = f"{contraparte} - {concepto}"
-        if len(descripcion) > 54:
-            descripcion = descripcion[:51] + "..."
+        if len(descripcion) > 52:
+            descripcion = descripcion[:49] + "..."
 
         signo = "+" if mov.es_ingreso else "-"
         monto_fmt = f"{signo}${mov.monto:,.2f}"
@@ -330,8 +330,8 @@ def generar_ticket_movimiento_pdf(mov: Movimiento, usuario: Usuario) -> bytes:
     pdf.set_draw_color(226, 232, 240)
     pdf.line(16, 65, 132, 65)
 
-    # Detalles del movimiento
-    fecha_fmt = mov.creado_en.strftime("%d/%m/%Y %H:%M:%S") if mov.creado_en else "-"
+    # Detalles del movimiento en hora oficial de Ciudad de México
+    fecha_fmt = formatear_fecha_cdmx(mov.creado_en)
     origen_txt = mov.cuenta_origen.nombre_completo if mov.cuenta_origen else "NopalPay / Abono directo"
     if tipo_op == "PAGO_SERVICIO":
         destino_txt = f"{mov.beneficiario_nombre or 'Servicio'} (Ref. {mov.cuenta_destino_externa or '-'})"

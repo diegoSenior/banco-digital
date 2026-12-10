@@ -3,13 +3,14 @@
 from decimal import Decimal
 import secrets
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.models import Usuario
 from app.schemas import AuthResponse, LoginRequest, MeResponse, RegisterRequest, UsuarioResponse
 from app.security import create_access_token, get_current_user, hash_password, verify_password
+from app.services.email_service import enviar_correo_bienvenida
 from app.services.movimientos_service import obtener_historial_usuario
 
 router = APIRouter(tags=["Autenticación y Perfil"])
@@ -34,7 +35,11 @@ def _generar_cuenta_y_clabe_unicas(db: Session) -> tuple[str, str]:
 
 
 @router.post("/api/auth/register", response_model=AuthResponse, status_code=status.HTTP_201_CREATED)
-def registrar_usuario(datos: RegisterRequest, db: Session = Depends(get_db)):
+def registrar_usuario(
+    datos: RegisterRequest,
+    background_tasks: BackgroundTasks,
+    db: Session = Depends(get_db),
+):
     """Registra un nuevo usuario con bono de bienvenida de $1,000.00 MXN y KYC pendiente."""
     existente = db.query(Usuario).filter(Usuario.email == datos.email).first()
     if existente:
@@ -56,6 +61,17 @@ def registrar_usuario(datos: RegisterRequest, db: Session = Depends(get_db)):
     db.add(nuevo_usuario)
     db.commit()
     db.refresh(nuevo_usuario)
+
+    # Correo de bienvenida no bloqueante con cuenta, CLABE y aviso de límite KYC inicial
+    background_tasks.add_task(
+        enviar_correo_bienvenida,
+        destinatario_email=nuevo_usuario.email,
+        nombre_titular=nuevo_usuario.nombre_completo,
+        numero_cuenta=nuevo_usuario.numero_cuenta,
+        clabe=nuevo_usuario.clabe,
+        saldo_inicial=nuevo_usuario.saldo,
+        fecha=nuevo_usuario.creado_en,
+    )
 
     token = create_access_token({"sub": str(nuevo_usuario.id), "email": nuevo_usuario.email})
     return AuthResponse(

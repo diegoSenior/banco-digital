@@ -98,18 +98,28 @@
     return `$${formateadorMoneda.format(Number(valor || 0))} MXN`;
   }
 
-  /** Formatea fecha ISO a fecha y hora local de México. */
+  /** Formatea fecha ISO estrictamente en zona horaria oficial de Ciudad de México (CDMX). */
   function formatearFecha(fechaIso) {
     if (!fechaIso) return "-";
-    const fecha = new Date(fechaIso);
-    if (Number.isNaN(fecha.getTime())) return String(fechaIso);
-    return fecha.toLocaleString("es-MX", {
+    const texto = String(fechaIso).trim();
+    // Si por alguna razón llega una fecha sin zona horaria, se interpreta como UTC
+    const tieneZona = /(?:Z|[+-]\d{2}:\d{2})$/i.test(texto);
+    const fecha = new Date(tieneZona ? texto : `${texto}Z`);
+    if (Number.isNaN(fecha.getTime())) return texto;
+
+    const partes = new Intl.DateTimeFormat("es-MX", {
+      timeZone: "America/Mexico_City",
       day: "2-digit",
       month: "2-digit",
       year: "numeric",
       hour: "2-digit",
       minute: "2-digit",
-    });
+      second: "2-digit",
+      hourCycle: "h23",
+    }).formatToParts(fecha);
+
+    const mapa = Object.fromEntries(partes.map((p) => [p.type, p.value]));
+    return `${mapa.day}/${mapa.month}/${mapa.year} ${mapa.hour}:${mapa.minute}:${mapa.second}`;
   }
 
   /** Muestra alertas en texto seguro; opcionalmente agrega botón de Descargar Ticket PDF. */

@@ -1,6 +1,5 @@
 """Servicio de generación de reportes complementarios en Excel (.xlsx) y Word (.docx)."""
 
-from datetime import datetime
 from decimal import Decimal
 import hashlib
 from io import BytesIO
@@ -18,6 +17,7 @@ from openpyxl.utils import get_column_letter
 from app.config import SECRET_KEY
 from app.models import Usuario
 from app.schemas import MovimientoResponse
+from app.utils.time_utils import FORMATO_FECHA_CDMX, ahora_cdmx, formatear_fecha_cdmx
 
 
 def generar_movimientos_excel(usuario: Usuario, movimientos: list[MovimientoResponse]) -> bytes:
@@ -74,9 +74,9 @@ def generar_movimientos_excel(usuario: Usuario, movimientos: list[MovimientoResp
     ws["E4"].font = fuente_etiqueta
     ws["E4"].number_format = "$#,##0.00"
 
-    ws["F4"] = "Emitido:"
+    ws["F4"] = "Emitido (CDMX):"
     ws["F4"].font = fuente_etiqueta
-    ws["G4"] = datetime.now().strftime("%d/%m/%Y %H:%M")
+    ws["G4"] = ahora_cdmx().strftime(FORMATO_FECHA_CDMX)
     ws["G4"].font = fuente_normal
 
     # Encabezados de tabla
@@ -113,7 +113,7 @@ def generar_movimientos_excel(usuario: Usuario, movimientos: list[MovimientoResp
     fila_actual = fila_cabecera + 1
 
     for idx, mov in enumerate(movimientos):
-        fecha_fmt = mov.creado_en.strftime("%d/%m/%Y %H:%M") if mov.creado_en else "-"
+        fecha_fmt = formatear_fecha_cdmx(mov.creado_en)
         tipo_legible = etiquetas_op.get(mov.tipo_operacion, mov.tipo_operacion)
         ingreso = float(mov.monto) if mov.es_ingreso else 0.0
         egreso = float(mov.monto) if not mov.es_ingreso else 0.0
@@ -175,7 +175,7 @@ def generar_movimientos_excel(usuario: Usuario, movimientos: list[MovimientoResp
     celda_egr.border = borde_suave
     celda_egr.alignment = Alignment(horizontal="right", vertical="center")
 
-    anchos = [18, 16, 24, 28, 36, 16, 16]
+    anchos = [22, 16, 24, 28, 36, 16, 22]
     for idx, ancho in enumerate(anchos, start=1):
         ws.column_dimensions[get_column_letter(idx)].width = ancho
 
@@ -241,7 +241,7 @@ def generar_constancia_word(usuario: Usuario) -> bytes:
     r_titulo.font.size = Pt(14)
     r_titulo.font.color.rgb = oscuro
 
-    fecha_emision = datetime.now().strftime("%d/%m/%Y %H:%M:%S")
+    fecha_emision = ahora_cdmx().strftime(FORMATO_FECHA_CDMX)
     p_fecha = doc.add_paragraph()
     p_fecha.alignment = WD_ALIGN_PARAGRAPH.RIGHT
     r_fecha = p_fecha.add_run(f"Ciudad de México, a {fecha_emision}")

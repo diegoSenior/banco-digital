@@ -11,7 +11,11 @@ from app.database import get_db
 from app.models import Movimiento, Usuario
 from app.schemas import TransferenciaRequest, TransferenciaResponse
 from app.security import get_current_user
-from app.services.email_service import enviar_comprobante_transferencia
+from app.services.email_service import (
+    enviar_comprobante_spei,
+    enviar_comprobante_transferencia_interna_emisor,
+    enviar_notificacion_abono_recibido,
+)
 
 router = APIRouter(tags=["Transferencias"])
 
@@ -57,6 +61,7 @@ def realizar_transferencia(
         )
 
     folio = f"NP-{uuid.uuid4().hex[:8].upper()}"
+    destinatario: Usuario | None = None
 
     if destino_interno:
         # Impide transferir hacia la propia cuenta
@@ -163,20 +168,52 @@ def realizar_transferencia(
     db.add(movimiento)
     db.commit()
     db.refresh(remitente)
+    if destinatario is not None:
+        db.refresh(destinatario)
     db.refresh(movimiento)
 
-    # Notificación en segundo plano sin afectar el 201 Created
-    background_tasks.add_task(
-        enviar_comprobante_transferencia,
-        destinatario_email=remitente.email,
-        nombre_remitente=remitente.nombre_completo,
-        folio=movimiento.folio,
-        monto=movimiento.monto,
-        cuenta_destino=datos.cuenta_destino,
-        destinatario_nombre=nombre_destino,
-        concepto=movimiento.concepto or "Transferencia NopalPay",
-        fecha=movimiento.creado_en,
+    # Notificaciones en segundo plano sin bloquear el 201 Created ni pruebas de carga
+    concepto_final = movimiento.concepto or (
+        "Transferencia SPEI" if tipo_operacion == "TRANSFERENCIA_SPEI" else "Transferencia NopalPay"
     )
+    if tipo_operacion == "TRANSFERENCIA_INTERNA" and destinatario is not None:
+        background_tasks.add_task(
+            enviar_comprobante_transferencia_interna_emisor,
+            destinatario_email=remitente.email,
+            nombre_emisor=remitente.nombre_completo,
+            folio=movimiento.folio,
+            monto=movimiento.monto,
+            destinatario_nombre=destinatario.nombre_completo,
+            cuenta_destino=datos.cuenta_destino,
+            concepto=concepto_final,
+            saldo_restante=remitente.saldo,
+            fecha=movimiento.creado_en,
+        )
+        background_tasks.add_task(
+            enviar_notificacion_abono_recibido,
+            destinatario_email=destinatario.email,
+            nombre_receptor=destinatario.nombre_completo,
+            folio=movimiento.folio,
+            monto=movimiento.monto,
+            remitente_nombre=remitente.nombre_completo,
+            cuenta_origen=remitente.numero_cuenta,
+            concepto=concepto_final,
+            nuevo_saldo=destinatario.saldo,
+            fecha=movimiento.creado_en,
+        )
+    else:
+        background_tasks.add_task(
+            enviar_comprobante_spei,
+            destinatario_email=remitente.email,
+            nombre_emisor=remitente.nombre_completo,
+            folio=movimiento.folio,
+            monto=movimiento.monto,
+            clabe_destino=datos.cuenta_destino,
+            beneficiario_nombre=nombre_destino,
+            concepto=concepto_final,
+            saldo_restante=remitente.saldo,
+            fecha=movimiento.creado_en,
+        )
 
     mensaje = (
         f"Transferencia SPEI enviada a {nombre_destino}"

@@ -48,7 +48,7 @@ def _traducir_error_validacion(error: dict) -> dict[str, str]:
 
 
 def _migrar_esquema_movimientos() -> None:
-    """Agrega columnas nuevas a la tabla movimientos si la base de datos ya existía previamente."""
+    """Migra columnas nuevas y asegura TIMESTAMPTZ en fechas si la base de datos ya existía previamente."""
     sentencias = [
         "ALTER TABLE movimientos ADD COLUMN IF NOT EXISTS tipo VARCHAR(30) NOT NULL DEFAULT 'TRANSFERENCIA_INTERNA';",
         "ALTER TABLE movimientos ADD COLUMN IF NOT EXISTS cuenta_destino_externa VARCHAR(20) NULL;",
@@ -56,9 +56,48 @@ def _migrar_esquema_movimientos() -> None:
         "ALTER TABLE movimientos ALTER COLUMN cuenta_origen_id DROP NOT NULL;",
         "ALTER TABLE movimientos ALTER COLUMN cuenta_destino_id DROP NOT NULL;",
     ]
+    # Convierte columnas TIMESTAMP naive legadas (almacenadas en UTC) a TIMESTAMPTZ de forma idempotente
+    migracion_tz = [
+        """
+        DO $$
+        BEGIN
+            IF EXISTS (
+                SELECT 1
+                FROM information_schema.columns
+                WHERE table_schema = 'public'
+                  AND table_name = 'usuarios'
+                  AND column_name = 'creado_en'
+                  AND data_type = 'timestamp without time zone'
+            ) THEN
+                ALTER TABLE usuarios
+                ALTER COLUMN creado_en TYPE TIMESTAMPTZ
+                USING creado_en AT TIME ZONE 'UTC';
+            END IF;
+        END $$;
+        """,
+        """
+        DO $$
+        BEGIN
+            IF EXISTS (
+                SELECT 1
+                FROM information_schema.columns
+                WHERE table_schema = 'public'
+                  AND table_name = 'movimientos'
+                  AND column_name = 'creado_en'
+                  AND data_type = 'timestamp without time zone'
+            ) THEN
+                ALTER TABLE movimientos
+                ALTER COLUMN creado_en TYPE TIMESTAMPTZ
+                USING creado_en AT TIME ZONE 'UTC';
+            END IF;
+        END $$;
+        """,
+    ]
     with engine.begin() as conexion:
         for sql in sentencias:
             conexion.execute(text(sql))
+        for sql_tz in migracion_tz:
+            conexion.execute(text(sql_tz))
 
 
 def _inicializar_datos_semilla() -> None:

@@ -1,26 +1,38 @@
 """Rutas para generación y descarga de reportes financieros en PDF, Excel y Word."""
 
-from fastapi import APIRouter, Depends, HTTPException, Response, status
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Response, status
 from sqlalchemy.orm import Session, joinedload
 
 from app.database import get_db
 from app.models import Movimiento, Usuario
 from app.security import get_current_user
+from app.services.email_service import enviar_notificacion_descarga_reporte
 from app.services.export_service import generar_constancia_word, generar_movimientos_excel
 from app.services.movimientos_service import obtener_historial_usuario
 from app.services.pdf_service import generar_estado_cuenta_pdf, generar_ticket_movimiento_pdf
+from app.utils.time_utils import ahora_cdmx
 
 router = APIRouter(tags=["Reportes"])
 
 
 @router.get("/api/reportes/estado-cuenta.pdf")
 def descargar_estado_cuenta_pdf(
+    background_tasks: BackgroundTasks,
     usuario_actual: Usuario = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
     """Genera y descarga el estado de cuenta oficial en PDF exclusivamente del usuario del JWT."""
     movimientos = obtener_historial_usuario(db, usuario_actual.id)
     pdf_bytes = generar_estado_cuenta_pdf(usuario_actual, movimientos)
+
+    background_tasks.add_task(
+        enviar_notificacion_descarga_reporte,
+        destinatario_email=usuario_actual.email,
+        nombre_titular=usuario_actual.nombre_completo,
+        numero_cuenta=usuario_actual.numero_cuenta,
+        tipo_documento="Estado de Cuenta Oficial (PDF)",
+        fecha=ahora_cdmx(),
+    )
 
     return Response(
         content=pdf_bytes,
@@ -33,12 +45,22 @@ def descargar_estado_cuenta_pdf(
 
 @router.get("/api/reportes/movimientos.xlsx")
 def descargar_movimientos_excel(
+    background_tasks: BackgroundTasks,
     usuario_actual: Usuario = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
     """Exporta el historial de movimientos del usuario autenticado en un archivo Excel (.xlsx)."""
     movimientos = obtener_historial_usuario(db, usuario_actual.id)
     excel_bytes = generar_movimientos_excel(usuario_actual, movimientos)
+
+    background_tasks.add_task(
+        enviar_notificacion_descarga_reporte,
+        destinatario_email=usuario_actual.email,
+        nombre_titular=usuario_actual.nombre_completo,
+        numero_cuenta=usuario_actual.numero_cuenta,
+        tipo_documento="Exportación de Movimientos (Excel .xlsx)",
+        fecha=ahora_cdmx(),
+    )
 
     return Response(
         content=excel_bytes,
@@ -51,10 +73,20 @@ def descargar_movimientos_excel(
 
 @router.get("/api/reportes/constancia.docx")
 def descargar_constancia_word(
+    background_tasks: BackgroundTasks,
     usuario_actual: Usuario = Depends(get_current_user),
 ):
     """Genera y descarga una constancia bancaria oficial en Word (.docx) del titular autenticado."""
     docx_bytes = generar_constancia_word(usuario_actual)
+
+    background_tasks.add_task(
+        enviar_notificacion_descarga_reporte,
+        destinatario_email=usuario_actual.email,
+        nombre_titular=usuario_actual.nombre_completo,
+        numero_cuenta=usuario_actual.numero_cuenta,
+        tipo_documento="Constancia Bancaria Oficial (Word .docx)",
+        fecha=ahora_cdmx(),
+    )
 
     return Response(
         content=docx_bytes,

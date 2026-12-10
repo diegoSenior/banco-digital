@@ -11,7 +11,7 @@ CREATE TABLE IF NOT EXISTS usuarios (
     saldo NUMERIC(12,2) NOT NULL DEFAULT 0.00 CHECK (saldo >= 0),
     estado_kyc VARCHAR(20) NOT NULL DEFAULT 'PENDIENTE' CHECK (estado_kyc IN ('PENDIENTE', 'VERIFICADA')),
     documento_ruta VARCHAR(255) NULL,
-    creado_en TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    creado_en TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
 
 -- Tabla de movimientos: transferencias internas, SPEI externas, pago de servicios y depósitos
@@ -27,7 +27,7 @@ CREATE TABLE IF NOT EXISTS movimientos (
     beneficiario_nombre VARCHAR(120) NULL,
     monto NUMERIC(12,2) NOT NULL CHECK (monto > 0),
     concepto VARCHAR(150),
-    creado_en TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    creado_en TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
 
 -- Índices para acelerar consultas por correo, cuenta y folios de movimientos
